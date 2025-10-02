@@ -1,0 +1,96 @@
+//=============================================================================
+//  Script Name : NBA 2K26 - Auto Green (MPJ - Beluba/Dirk) [XBOX]
+//  Author      : Death Squatch
+//  Description : Auto-Green Rhythm Shooting Script for Tempo Excellent
+//                Activates after pressing Menu + LT together
+//                Timing Adjustable via D-Pad (UP = +5ms | DOWN = -5ms)
+//                Mode toggle with D-Pad Right (Theater <-> Park presets)
+//=============================================================================
+
+int base_timing = 480;         // Default base timing for Theater mode (ms)
+int shoot_button = XB1_X;      // Shoot button mapped to X
+bool script_active = FALSE;    // Script activation flag
+int mode = 1;                  // 1=Theater (default), 2=Park
+
+main {
+    // Activation Combo (LT + MENU)
+    if (!script_active && get_val(XB1_LT) && get_val(XB1_MENU)) {
+        script_active = TRUE;
+        combo_run(activation_flash);
+        debug_clear();
+        debug_print("\n\n    LT + MENU to START\n\n");
+        debug_print("      .-''''-.\n");
+        debug_print("     /        \\\n");
+        debug_print("    | .--. .--. |\n");
+        debug_print("    |(    Y    )|\n");
+        debug_print("    | '--' '--' |\n");
+        debug_print("     \\        /\n");
+        debug_print("      '-.__.-'\n\n");
+        debug_print("         by: DEATH SQUATCH\n\n");
+    }
+
+    if (script_active) {
+        // Mode Toggle with D-Pad Right (toggles between Theater and Park presets)
+        if (event_press(XB1_RIGHT)) {
+            if (mode == 1) {
+                mode = 2;
+                base_timing = 460;  // Park preset timing
+            } else {
+                mode = 1;
+                base_timing = 480;  // Theater preset timing
+            }
+            combo_run(mode_flash);
+        }
+
+        // Timing adjustments with D-Pad Up/Down (+/- 5ms)
+        if (event_press(XB1_UP)) {
+            base_timing += 5;
+            combo_run(flash_led);
+        }
+        if (event_press(XB1_DOWN)) {
+            base_timing -= 5;
+            combo_run(flash_led);
+        }
+
+        // Clamp base timing to valid range
+        if (base_timing < 440) base_timing = 440;
+        if (base_timing > 500) base_timing = 500;
+
+        // Auto-green shooting with X button press
+        if (event_press(shoot_button)) {
+            combo_run(auto_green);
+        }
+    }
+}
+
+combo auto_green {
+    int random_offset = rand() % 7 - 3;  // Random offset -3 to +3 ms for tight rhythm
+    int hold_time = base_timing + random_offset;
+
+    set_val(shoot_button, 100);
+    wait(hold_time);
+    set_val(shoot_button, 0);
+}
+
+combo flash_led {
+    set_led(0,2,0,0); // Red LED flash for timing adjustment
+    wait(100);
+    reset_leds();
+}
+
+combo activation_flash {
+    // Flash blue LED twice to indicate script activation
+    set_led(0,0,2,0); // Blue on
+    wait(200);
+    reset_leds();
+    wait(100);
+    set_led(0,0,2,0); // Blue on again
+    wait(200);
+    reset_leds();
+}
+
+combo mode_flash {
+    set_led(2,0,0,0); // Green LED flash for mode toggle
+    wait(250);
+    reset_leds();
+}
